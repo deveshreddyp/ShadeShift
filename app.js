@@ -186,7 +186,24 @@ function csvFile(rows,filename){
 function sweep(){
   if(!$('stability').open)return
   const hidden=new Set(blocked.keys())
-  const runs=[0,25,50,75,100].map(heat=>new Set(Planner.run({...o,heat},hidden).picks.map(p=>p.node)))
+  const weights=[0,25,50,75,100]
+  const runs=weights.map(heat=>new Map(Planner.run({...o,heat},hidden).picks.map(p=>[p.node,p])))
+  const union=new Map(plan.picks.map(p=>[p.node,p]))
+  for(const run of runs)for(const [node,p] of run)union.set(node,p)
+  const stable=plan.picks.filter(p=>runs.every(run=>run.has(p.node)))
+  text('stableCount',plan.picks.length?
+    stable.length+' of '+plan.picks.length+' current stops appear at all five weights. '+(union.size-plan.picks.length)+' other stops enter at least one alternative plan. This checks site selection, not construction feasibility.':
+    'No stops selected at the current budget.')
+  $('stableExport').disabled=!union.size
+  $('stableExport').onclick=()=>csvFile([
+    ['OSM node','Stop','Ward','Current design','Current heat %','Budget INR',...weights.map(w=>w+'% heat'),'Times selected out of 5','Map'],
+    ...Array.from(union.values(),p=>{
+      const current=plan.picks.find(q=>q.node===p.node)
+      return [p.node,p.stop,p.name,current?kind(current):'Excluded',o.heat,o.budget*10000,
+       ...runs.map(run=>run.has(p.node)?kind(run.get(p.node)):'Excluded'),runs.filter(run=>run.has(p.node)).length,loc(p)]
+    }),
+    ['© OpenStreetMap contributors via Anybus, ODbL 1.0','https://www.openstreetmap.org/copyright','Ward heat via UrbanPulse Bengaluru / Landsat','BBMP OpenCity 2023','Model only. Survey required.']
+  ],'ShadeShift-policy.csv')
   $('sweep').innerHTML=plan.picks.map(s=>'<tr><td>'+safe(s.stop)+'</td>'+runs.map(set=>'<td>'+(set.has(s.node)?'<span aria-label="Selected">●</span>':'<span aria-label="Excluded">–</span>')+'</td>').join('')+'</tr>').join('')
 }
 $('stability').ontoggle=sweep

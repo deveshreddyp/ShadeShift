@@ -109,6 +109,8 @@
 <div id="compare"></div><div id="tradeoff"></div>
 <details id="stability"><summary>Which stops survive a change in policy?</summary>
 <p>Each dot shows a funded stop when we rerun your plan at a different heat weight. All other inputs stay fixed. A stop selected at all five settings is a useful place to start fieldwork.</p>
+<p id="stableCount" aria-live="polite"></p>
+<button id="stableExport">Export policy comparison ↓</button>
 <div class="scroll"><table><thead><tr><th>Current shortlist</th><th>0% heat</th><th>25%</th><th>50%</th><th>75%</th><th>100% heat</th></tr></thead><tbody id="sweep"></tbody></table></div>
 <small>0% heat prioritizes mapped route variety alone. Percentages are policy weights.</small></details>
 <div id="blocked"></div>
@@ -143,5 +145,5 @@
 <p>Use the CSV as a survey sheet. Verify stop identity, existing shade at three times, observed waiting counts, curb orientation, access, utilities, permits, water and maintenance. Replace the hypothetical costs with local quotes. No recommendation here authorizes construction.</p>
 <p><a href="https://github.com/deveshreddyp/ShadeShift#evidence-and-reproduction">Data credits, assumptions &amp; reproducible tests →</a></p>
 </dialog>
-<script src="city.js"></script><script src="model.js"></script><script src="plan.js"></script><script src="robustness.js"></script><script src="app.js"></script>
+<script src="city.js"></script><script src="model.js"></script><script src="plan.js"></script><script src="robustness.js"></script><script src="app.js?v=policy2"></script>
 </body></html>
