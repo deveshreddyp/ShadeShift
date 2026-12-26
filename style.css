@@ -128,3 +128,36 @@ dialog form{float:right;position:sticky;top:0}dialog h3{margin:22px 0 5px}dialog
 #sweep td{padding:10px 18px}
 #sweep td:not(:first-child){font-size:18px;text-align:center;color:#29725c}
 #stability th:not(:first-child){text-align:center}
+.added{margin-top:56px}
+.added h2,#decision,#gapcount{font:normal clamp(32px,3vw,44px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.046em;margin-top:10px;text-wrap:balance}
+.curbcard,.gapcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
+.spec,.result,.gapcard>div{padding:clamp(20px,2.8vw,36px);min-width:0}
+.spec,.gapcard>div:first-child{background:#e8efdf}
+.spec select{margin-top:7px}
+#curbloc{color:var(--muted);margin-top:8px;font-size:13px;min-height:20px}
+.spec .row:not(.ends){margin-top:22px}
+.spec .ends{margin-top:-10px}
+#decision{font-size:35px}
+#floor{margin-top:8px;color:var(--muted)}
+.keyrow{display:flex;align-items:center;gap:15px;margin:20px 0 12px;font-size:13px;flex-wrap:wrap}
+.keyrow small{margin-left:auto}
+.keyrow i{width:11px;height:11px;display:inline-block;border-radius:2px;margin-right:5px}
+.keyrow i,.datebar i{background:#efa364}
+.keyrow span:nth-child(2) i,.datebar div+div>i{background:#18665b}
+.datebar{display:grid;grid-template-columns:60px 1fr;align-items:center;gap:8px;margin:13px 0}
+.datebar>strong{font-size:14px}.datebar>div>div{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.25}
+.datebar i{display:inline-block;height:9px;border-radius:2px}
+.datebar b{font-variant-numeric:tabular-nums;font-weight:500}
+#tradeoff{padding:15px 24px;font-size:14px;border-bottom:1px solid var(--line);color:var(--muted)}
+#tradeoff strong{display:block;color:var(--ink);margin-bottom:4px}
+#gapcount{display:block;margin-bottom:8px}
+.gapcard p{color:var(--muted);margin-bottom:20px}
+.gapcard [data-gap]{width:100%;text-align:left;padding:12px 0;display:flex;justify-content:space-between;font-size:14px;gap:10px;border-bottom:1px solid var(--line)}
+.gapcard [data-gap]:hover{background:var(--bg)}
+.gapcard [data-gap] b{color:var(--orange)}
+.gapcard details{margin-top:16px}
+#openCurb{white-space:nowrap}
+@media(max-width:810px){.curbcard,.gapcard{grid-template-columns:1fr}.added{margin-top:43px}.keyrow{gap:10px}.keyrow small{margin-left:0}.inspect{gap:10px}#decision{font-size:29px}}
+#verification{font-size:14px;background:#f1eee2;padding:18px 22px;display:flex;align-items:center;gap:28px;border-radius:14px;margin:12px 0}
+#verification p{flex:1}
+@media(max-width:720px){#verification{display:block}#verification button{margin-top:12px}}

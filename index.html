@@ -55,10 +55,10 @@
 <div id="benefit"></div></div>
 <a href="#visits" class="jump">Inspect field shortlist <span>↓</span></a>
 </section></div>
-<div class="credit"><span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via <a href="https://github.com/Clumsyoof/anybus">Anybus</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a> · BBMP / OpenCity 2023 wards · <a href="https://github.com/jiyag410-sketch/urbanpulse-bengaluru">UrbanPulse Bengaluru</a> / USGS Landsat</span><span>Screening model · No field surveys</span></div>
+<div class="credit"><span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via <a href="https://github.com/Clumsyoof/anybus">Anybus</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a> · BBMP / OpenCity 2023 wards · <a href="https://github.com/jiyag410-sketch/urbanpulse-bengaluru">UrbanPulse Bengaluru</a> / USGS Landsat</span><span>Screening model · <a href="#gaps">25 wards need data ↓</a></span></div>
 <section id="inspect" class="inspect panel">
 <div class="lookup"><label for="ward">Inspect a ward</label><select id="ward"></select></div>
-<div class="grow" id="place"></div><button id="reject" class="outline"></button>
+<div class="grow" id="place"></div><a class="plain" href="#curb" id="openCurb">Test this curb ↓</a><button id="reject" class="outline"></button>
 </section>
 <section id="studio">
 <div class="eyebrow"><i></i> 01 &nbsp; / &nbsp; Shadow lab</div>
@@ -76,11 +76,37 @@
 <small>This constraint updates the whole plan. Verify clearance, orientation and permission on site.</small>
 </div></div>
 </section>
-<section id="visits"><div class="eyebrow"><i></i> 02 &nbsp; / &nbsp; Field shortlist</div>
+<section id="curb" class="added">
+<div class="eyebrow"><i></i> 02 &nbsp; / &nbsp; Site check</div>
+<h2>Will one roof work across four dates?</h2>
+<p class="lede">Use the mapped stop coordinates and an assumed curb direction. The planner above uses a standard east–west queue in April. This check chooses one roof position for four afternoons without changing the city budget.</p>
+<div class="panel curbcard">
+<div class="spec">
+<label for="curbstop">Candidate stop</label><select id="curbstop"></select>
+<div id="curbloc"></div>
+<div class="row"><label for="bearing">Curb bearing</label><b id="degrees"></b></div>
+<input type="range" min="0" max="180" step="5" value="90" id="bearing">
+<div class="row ends"><span>North</span><span>East</span><span>South</span></div>
+<div class="row"><label for="room">Clearance to the west</label><b id="roomtext"></b></div>
+<input id="room" type="range" min="0" max="2" step=".25" value="1.5">
+<small>Both queue and roof turn with the curb. The shift stays due west. Confirm the bearing, clearance and existing shade on site.</small>
+</div>
+<div class="result">
+<div class="caps">Fixed position · Noon to 5 pm</div>
+<div id="decision" aria-live="polite"></div>
+<div id="floor"></div>
+<div class="keyrow"><span><i></i>Centered</span><span><i></i>Chosen position</span><small>Shade in m²·h</small></div>
+<div id="profile"></div>
+<small>Try every 25 cm and keep the position with the largest gain on its weakest date. All four dates count equally in a tie.</small>
+</div>
+</div>
+<div id="verification"><p><b>How close is the sun model?</b> Across 133,760 comparisons with NREL SPA, the predicted shadow tips of a 3 m pole differed by 1.93 cm on average. <a href="https://github.com/deveshreddyp/ShadeShift#independent-solar-check">See the numerical check</a>. Real shade at these stops still needs a site visit.</p><button class="outline" id="curbexport">Save site check ↓</button></div>
+</section>
+<section id="visits"><div class="eyebrow"><i></i> 03 &nbsp; / &nbsp; Field shortlist</div>
 <h2>Check the curb before committing funds.</h2>
 <p class="lede">These are candidates for a site visit. Check existing cover, footfall, utilities, road safety and clear pavement width. Exclude a stop to reallocate the budget.</p>
 <div class="panel">
-<div id="compare"></div>
+<div id="compare"></div><div id="tradeoff"></div>
 <details id="stability"><summary>Which stops survive a change in policy?</summary>
 <p>Each dot shows a funded stop when we rerun your plan at a different heat weight. All other inputs stay fixed. A stop selected at all five settings is a useful place to start fieldwork.</p>
 <div class="scroll"><table><thead><tr><th>Current shortlist</th><th>0% heat</th><th>25%</th><th>50%</th><th>75%</th><th>100% heat</th></tr></thead><tbody id="sweep"></tbody></table></div>
@@ -89,8 +115,20 @@
 <div class="scroll"><table><thead><tr><th>Stop &amp; ward</th><th>Surface</th><th>Routes</th><th>Design</th><th>Cost</th><th>Shade</th><th>Field check</th></tr></thead><tbody id="list"></tbody></table></div>
 <div class="row endtable"><small>One site per ward · Ranked by weighted shade · Trip counts and existing cover unknown</small><button id="download" class="primary">Export visits ↓</button></div></div>
 </section>
-</main>
-<footer class="frame"><strong>ShadeShift</strong><span><a href="ShadeShift.mp4">51 s demo</a></span><a href="https://github.com/deveshreddyp/ShadeShift">Source &amp; tests →</a></footer>
+<section id="gaps" class="added">
+<div class="eyebrow"><i></i> 04 &nbsp; / &nbsp; Missing coverage</div>
+<h2>Where does the map fall short?</h2>
+<p class="lede">These wards have no qualifying stop in this dataset. A missing route record can hide a busy street. Verify routes and stop locations before ranking these wards.</p>
+<div class="panel gapcard">
+<div><div class="caps">Survey before scoring</div><strong id="gapcount"></strong>
+<p>had mean surface temperatures of 41°C or higher. Start by checking these hotter wards.</p>
+<button class="primary" id="gapcsv">Export all 25 wards ↓</button>
+</div>
+<div><div class="row"><b>Hottest wards with missing data</b><small>Surface heat</small></div>
+<div id="gaplist"></div><details><summary>Show the remaining wards</summary><div id="moregaps"></div></details>
+</div></div>
+</section></main>
+<footer class="frame"><strong>ShadeShift</strong><span><a href="ShadeShift.mp4">63 s demo</a></span><a href="https://github.com/deveshreddyp/ShadeShift">Source &amp; tests →</a></footer>
 <dialog id="notes" aria-labelledby="how"><form method="dialog"><button aria-label="Close method" class="outline">×</button></form>
 <h2 id="how">How the plan works</h2>
 <h3>1. Start with observations</h3>
@@ -105,5 +143,5 @@
 <p>Use the CSV as a survey sheet. Verify stop identity, existing shade at three times, observed waiting counts, curb orientation, access, utilities, permits, water and maintenance. Replace the hypothetical costs with local quotes. No recommendation here authorizes construction.</p>
 <p><a href="https://github.com/deveshreddyp/ShadeShift#evidence-and-reproduction">Data credits, assumptions &amp; reproducible tests →</a></p>
 </dialog>
-<script src="city.js"></script><script src="model.js"></script><script src="plan.js"></script><script src="app.js"></script>
+<script src="city.js"></script><script src="model.js"></script><script src="plan.js"></script><script src="robustness.js"></script><script src="app.js"></script>
 </body></html>

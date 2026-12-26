@@ -2,7 +2,7 @@
 
 **How much of a bus shelter’s shadow actually lands on the queue?** Explore a Bengaluru shade budget, move the sun through an afternoon, then download a list of places to check in person.
 
-[Launch the planner](https://deveshreddyp.github.io/ShadeShift/) · [Watch the 51-second demo](https://deveshreddyp.github.io/ShadeShift/ShadeShift.mp4) · [Try the shadow lab](https://deveshreddyp.github.io/ShadeShift/#studio)
+[Launch the planner](https://deveshreddyp.github.io/ShadeShift/) · [Watch the 63-second demo](https://deveshreddyp.github.io/ShadeShift/ShadeShift.mp4) · [Try the shadow lab](https://deveshreddyp.github.io/ShadeShift/#studio)
 
 Solo UrbanForge project by Pusalapati Devesh Reddy. This browser prototype uses historical observations and hypothetical designs. No site has been surveyed or cleared for construction.
 
@@ -13,6 +13,16 @@ Solo UrbanForge project by Pusalapati Devesh Reddy. This browser prototype uses 
 3. Reset. Compare new planting with mature trees. At an illustrative ₹80,000 per pair, 75% pair success and mature crowns, the optimum becomes 25 pairs. At 25% success it returns to eight roofs. The canopy assumption changes the investment decision.
 4. Exclude Kengeri Police Station. Kengeri Railway Station comes into the plan. This tests the workflow. There is no finding about existing shade at either location.
 5. Open the policy comparison above the table. Export the field sheet. Check stop identity, current shade, waiting counts, orientation, access, utilities, local quotes and tree maintenance before committing money. The CSV includes map links. Nothing is stored after reloading.
+
+## Three checks before a site visit
+
+**One design across four dates.** Open [the site check](https://deveshreddyp.github.io/ShadeShift/#curb) and select Kengeri Police Station. The April-only city example favors 1.5 m west. A roof will be there beyond April. At the mapped coordinates, with an assumed east–west curb and 1.5 m allowance, **1.25 m west** gives the best minimum gain across March 15, April 15, May 15 and June 15. The weakest gain is 3.05 m²·h. At a 45° bearing the choice changes to **0.75 m**. Small differences can move the winning grid step. Measure the site before specifying a structure.
+
+The site tool rotates both rectangles along the curb (degrees clockwise from north). Solar displacement and westward movement stay in world coordinates. We rotate the relative centers into curb coordinates, intersect rectangles and integrate shade over the same 20 time intervals as the city model. Score an offset by its smallest signed gain relative to a centered roof across the four dates. Break ties by mean gain, then by smaller shift. The centered roof is always an option. This separate design test leaves the uniform city screening model unchanged. Download one CSV per site for an on-street check.
+
+**Whose stops change?** [Inspect both rankings](https://deveshreddyp.github.io/ShadeShift/#visits). At the default budget, the selected stops average 41.6°C ward surface temperature and 17.1 mapped route labels. A route-first allocation averages 39.1°C and 111.8 labels. Only Mysore Road Metro appears on both lists. Prioritizing higher surface heat comes at a substantial cost in mapped connectivity. The count of labels tells us nothing about the number of people served.
+
+**Identify blind spots.** [Export the survey list](https://deveshreddyp.github.io/ShadeShift/#gaps). Nine of the 25 wards without qualifying stops average at least 41°C. This threshold is a descriptive grouping. Visit the places with missing data and confirm transit access before comparing their priority with the other 200 wards.
 
 ## What the calculation does
 
@@ -32,9 +42,10 @@ Open `index.html` directly or serve the repository using `python -m http.server 
 ```sh
 node test.js
 node evidence.js
+node test-robustness.js
 ```
 
-The first compares dynamic programming with exhaustive enumeration across **312 synthetic cases and 61,918 feasible plans**. It also compares the numerical integration with a finer 1,280-interval reference using the same sun model, independent overlap logic and 2,048 horizontal slices for disks. The second checks the city snapshot, default decision, exclusions, policy sensitivity and 250 budget, maturity, success and weight combinations.
+The first compares dynamic programming with exhaustive enumeration across **312 synthetic cases and 61,918 feasible plans**. It also compares the numerical integration with a finer 1,280-interval reference using the same sun model, independent overlap logic and 2,048 horizontal slices for disks. The second checks the city snapshot, default decision, exclusions, policy sensitivity and 250 budget, maturity, success and weight combinations. The third compares 144 site, bearing and clearance combinations with polygon clipping. For the 1.5 m limit, the largest difference against 640 time samples at the same shift was 0.037 m²·h.
 
 | Five-hour shade per design | Planner (m²·h) | Dense reference (m²·h) |
 |---|---:|---:|
@@ -44,6 +55,27 @@ The first compares dynamic programming with exhaustive enumeration across **312 
 | Mature pair if successful | 22.262 | 22.256 |
 
 These checks establish numerical consistency only. A pilot should sample both selected and comparison stops, document occupied waiting areas, observe shadows at noon, 2 and 4 pm and compare the measured area overlap with predictions. Test a different day and orientation before extending the design.
+
+## Independent solar check
+
+The browser’s approximation can be compared with the [NREL Solar Position Algorithm implemented by pvlib](https://pvlib-python.readthedocs.io/en/v0.13.1/reference/generated/pvlib.solarposition.spa_python.html). The script runs the actual JavaScript function via Node and calculates the Euclidean distance between two predicted shadow tips from a vertical 3 m pole. It uses the mapped coordinates, a common zero-elevation datum, a horizontal plane and geometric sun angles without refraction. Each of the 1,672 stops gets 20 midpoint samples per date. The 2026 comparison uses IST.
+
+| Date | Comparisons | Mean distance (cm) | 95th percentile (cm) | Maximum (cm) |
+|---|---:|---:|---:|---:|
+| March 15 | 33,440 | 2.78 | 4.81 | 5.71 |
+| April 15 | 33,440 | 2.23 | 3.65 | 4.17 |
+| May 15 | 33,440 | 1.68 | 3.11 | 3.80 |
+| June 15 | 33,440 | 1.01 | 2.32 | 2.92 |
+| **Combined** | **133,760** | **1.93** | **3.82** | **5.71** |
+
+Run this optional reference calculation with Python 3.12 and Node.js 22 or later.
+
+```sh
+python -m pip install pvlib==0.13.1
+python verify_sun.py
+```
+
+This checks the solar calculation against a second algorithm. It cannot validate actual shade coverage, people served, the curb bearing, stop coordinates or the budget choice. The city-level temperature data remain historical 2024 observations.
 
 ### Data and credits
 
@@ -58,8 +90,19 @@ python -m pip install shapely==2.2.0
 curl -fL https://raw.githubusercontent.com/jiyag410-sketch/urbanpulse-bengaluru/8b6aff799cd72ee2c55ea13fb208b20fe2b10ae0/urbanpulse_wards.geojson -o /tmp/urbanpulse_wards.geojson
 python prepare.py /tmp/urbanpulse_wards.geojson
 node evidence.js
+node test-robustness.js
 ```
 
 ### Development and AI disclosure
 
 The participant chose the UrbanForge project direction, requested the build and approved public release. OpenAI ChatGPT and Codex agents proposed the detailed design, researched and processed data, implemented the app and calculations, generated and ran tests, produced documentation and recorded the browser demonstration. The underlying public data is credited above. No on-street measurements or municipal partnership are claimed.
+
+### Browser regression tests
+
+Run from the repository root to check the controls, all three CSV exports, defaults, exclusions, comparison, reset and layout at seven widths from 320 to 1,440 pixels. To use a preinstalled Chromium, set the optional environment variable `CHROMIUM_PATH` to its executable.
+
+```sh
+python -m pip install playwright==1.62.0
+python -m playwright install chromium
+python browser_test.py
+```

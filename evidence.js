@@ -48,3 +48,16 @@ for(const survival of [0,25,50,75,100]){
 }
 console.table(maturity)
 console.log('PASS.',cases,'city scenarios and default shortlist regression.')
+const gaps=city.filter(w=>w.stops.length===0)
+assert.equal(gaps.length,25)
+assert.equal(gaps.filter(w=>w.temp>=41).length,9)
+const mean=(list,key)=>list.reduce((a,b)=>a+b[key],0)/list.length
+assert.equal(mean(initial.picks,'temp').toFixed(1),'41.6')
+assert.equal(mean(initial.busy,'temp').toFixed(1),'39.1')
+assert.equal(mean(initial.picks,'routes').toFixed(1),'17.1')
+assert.equal(mean(initial.busy,'routes').toFixed(1),'111.8')
+assert.equal(initial.busy.filter(x=>list.has(x.node)).length,1)
+const check=require('./robustness').check
+assert.equal(check(initial.picks[0]).west,1.25)
+assert.equal(check({...initial.picks[0],bearing:45}).west,.75)
+console.log('PASS. Survey queue, policy trade-off and Kengeri example.')

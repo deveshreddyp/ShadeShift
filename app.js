@@ -31,7 +31,7 @@ function setup(){
   $('time').oninput=lab
   $('tryRoof').onclick=()=>{labTrees=false;lab()}
   $('tryTree').onclick=()=>{labTrees=true;lab()}
-  $('reset').onclick=()=>{o={...Model.defaults};selected=0;blocked.clear();labTrees=false;$('time').value=900;view(1);render()}
+  $('reset').onclick=()=>{o={...Model.defaults};selected=0;blocked.clear();$('bearing').value=90;$('room').value=1.5;labTrees=false;$('time').value=900;view(1);render()}
   $('ward').onchange=()=>{select(+$('ward').value,true)}
   $('method').onclick=()=>$('notes').showModal()
   $('csv').onclick=$('download').onclick=download
@@ -70,6 +70,10 @@ function render(){
   $('compare').innerHTML='<div>Weighted shade score<strong>'+f(plan.score)+' points</strong></div><div>Same mix, most routes first<strong>'+f(plan.baseline)+' points</strong></div><div>Change in priority score<strong>+'+f(Math.max(0,change))+'%</strong><small>Depends on your ranking weights</small></div>'
   $('blocked').innerHTML=blocked.size?'Excluded stops · tap to restore &nbsp;'+Array.from(blocked.values()).map(s=>'<button data-restore="'+safe(s.node)+'">'+safe(s.stop)+' ↺</button>').join(''):''
   $('list').innerHTML=plan.picks.map(s=>'<tr><td><button data-find="'+s.id+'">'+safe(s.stop)+' →</button><small>'+safe(s.name)+'</small></td><td>'+f(s.temp)+'°C</td><td>'+s.routes+'</td><td>'+kind(s)+'</td><td>'+cash(s.cost)+'</td><td>'+f(s.hours)+' m²·h</td><td><a href="'+loc(s)+'" target="_blank" rel="noopener">Map →</a><button data-remove="'+s.id+'">Exclude</button></td></tr>').join('')||'<tr><td colspan="7">No eligible design fits. Change the costs, restore sites or increase the budget.</td></tr>'
+  const funded=new Set(plan.picks.map(s=>s.id))
+  const list=[...plan.picks,...plan.all.filter(s=>!funded.has(s.id))]
+  $('curbstop').innerHTML=list.map(s=>'<option value="'+s.id+'">'+safe(s.stop)+' · '+safe(s.name)+(funded.has(s.id)?' (in plan)':'')+'</option>').join('')
+  reportTradeoff()
   select(selected);lab();sweep()
 }
 function select(id,recenter=false){
@@ -77,6 +81,9 @@ function select(id,recenter=false){
   selected=id
   const ward=CITY[id-1],s=plan.all.find(p=>p.id===id),pick=plan.picks.find(p=>p.id===id)
   $('ward').value=id
+  $('openCurb').hidden=!s
+  $('curbstop').value=s?id:($('curbstop').options[0]?.value||'')
+  curbCheck()
   const field=$('w'+id)
   field.classList.add('focus');$('land').append(field)
   $('place').innerHTML='<strong>'+safe(s?s.stop:ward.name)+'</strong>'+ (s?
@@ -168,9 +175,12 @@ function download(){
   const rows=[['OSM node','Stop','Ward ID','Ward name','Latitude','Longitude','Ward surface C','Mapped route labels','Priority (0-1)','Design','Cost INR','Modeled shade m2 h','Budget INR','Heat weight %','Tree maturity','Pair success %','Roof west m','Map','Existing shade 12 14 16','Waiting counts','Footpath clearance','Utility conflict','Quote INR','Decision']]
   for(const s of plan.picks)rows.push([s.node,s.stop,s.id,s.name,s.lat,s.lon,s.temp,s.routes,s.priority.toFixed(4),kind(s),s.cost*10000,s.hours.toFixed(2),o.budget*10000,o.heat,o.mature?'mature':'new',o.survival,s.kind==='roof'?plan.fit.west:'',loc(s),'','','','','',''])
   rows.push(['© OpenStreetMap contributors via Anybus, ODbL 1.0','https://www.openstreetmap.org/copyright','Ward heat via UrbanPulse Bengaluru / Landsat','BBMP OpenCity 2023','Illustrative costs. Survey required.'])
+  csvFile(rows,'ShadeShift-visits.csv')
+}
+function csvFile(rows,filename){
   function cell(v){const x=String(v);return '"'+(/^\s*[=+@-]/.test(x)?"'":'')+x.replaceAll('"','""')+'"'}
   const file=new Blob(['\ufeff'+rows.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
-  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='ShadeShift-visits.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 
 function sweep(){
@@ -180,4 +190,56 @@ function sweep(){
   $('sweep').innerHTML=plan.picks.map(s=>'<tr><td>'+safe(s.stop)+'</td>'+runs.map(set=>'<td>'+(set.has(s.node)?'<span aria-label="Selected">●</span>':'<span aria-label="Excluded">–</span>')+'</td>').join('')+'</tr>').join('')
 }
 $('stability').ontoggle=sweep
+function reportTradeoff(){
+  if(!plan.picks.length){text('tradeoff','No sites to compare.');return}
+  const summary=sites=>{
+    const mean=field=>sites.reduce((a,b)=>a+b[field],0)/sites.length
+    return f(mean('temp'))+'°C and '+f(mean('routes'))+' mapped route labels'
+  }
+  const common=plan.picks.filter(s=>plan.busy.some(t=>t.node===s.node)).length
+  $('tradeoff').innerHTML='<strong>Which stops get priority?</strong> Your sites average '+summary(plan.picks)+
+    ' per stop. Choosing by routes alone averages '+summary(plan.busy)+
+    '. The lists share '+common+' of '+plan.picks.length+' stops. Both designs provide the same modeled area-hours. A higher score reflects your priorities.'
+}
+function curbCheck(){
+  const candidate=plan.all.find(p=>p.id===+$('curbstop').value)
+  const bearing=+$('bearing').value,limit=+$('room').value
+  text('degrees',bearing+'°');text('roomtext',limit+' m')
+  $('curbexport').disabled=!candidate
+  if(!candidate){
+    text('curbloc','Restore a stop to run a check.')
+    for(const id of ['decision','floor','profile'])text(id,'')
+    return
+  }
+  const fit=Robustness.check({...candidate,bearing,limit})
+  $('curbloc').innerHTML='<a href="'+loc(candidate)+'" target="_blank" rel="noopener">'+candidate.lat.toFixed(4)+'° N, '+candidate.lon.toFixed(4)+'° E →</a>'
+  $('curbexport').onclick=()=>csvFile([
+    ['OSM ID','Stop','Latitude','Longitude','Assumed curb bearing deg','Max west m','Roof west m','Date','Centered m2 h','Shifted m2 h','Change m2 h','Actual bearing','Actual clearance m','Observed cover at noon','Observed cover at 2 pm','Observed cover at 4 pm'],
+    ...fit.rows.map(r=>[candidate.node,candidate.stop,candidate.lat,candidate.lon,bearing,limit,fit.west,r.label,r.center.toFixed(3),r.shift.toFixed(3),(r.shift-r.center).toFixed(3),'','','','','']),
+    ['© OpenStreetMap contributors via Anybus','https://www.openstreetmap.org/copyright','ODbL 1.0','Scenario only. Verify on site.']
+  ],'ShadeShift-curb-'+candidate.node+'.csv')
+  text('decision',fit.west?'Shift '+fit.west+' m west':'Keep the roof centered')
+  text('floor','Smallest gain +'+f(fit.worst)+' m²·h · Mean gain +'+f(fit.gain)+' m²·h')
+  const bar=v=>'<div><i style="width:'+v*2.5+'%"></i><b>'+f(v)+'</b></div>'
+  $('profile').innerHTML=fit.rows.map(r=>'<div class="datebar"><strong>'+r.label+'</strong><div>'+bar(r.center)+bar(r.shift)+'</div></div>').join('')
+}
+function survey(){
+  const gaps=CITY.filter(w=>!w.stops.length).sort((a,b)=>b.temp-a.temp||a.id-b.id)
+  text('gapcount',gaps.filter(w=>w.temp>=41).length+' of '+gaps.length+' wards')
+  const rows=ws=>ws.map(w=>'<button data-gap="'+w.id+'"><span>'+safe(w.name)+' →</span><b>'+f(w.temp)+'°C</b></button>').join('')
+  $('gaplist').innerHTML=rows(gaps.slice(0,4))
+  $('moregaps').innerHTML=rows(gaps.slice(4))
+  $('gaps').onclick=e=>{
+    const b=e.target.closest('[data-gap]')
+    if(b){select(+b.dataset.gap,true);$('map').scrollIntoView({block:'center'})}
+  }
+  $('gapcsv').onclick=()=>csvFile([['Historical ward ID','Ward','Mean surface C','Verify stop name','OSM node','Route labels','Observation time','People waiting','Existing shade','Notes'],
+    ...gaps.map(w=>[w.id,w.name,w.temp,'','','','','','','']),
+    ['BBMP via OpenCity 2023','UrbanPulse Bengaluru / USGS Landsat','Stop coverage via Anybus','© OpenStreetMap contributors ODbL 1.0','https://www.openstreetmap.org/copyright']
+  ],'ShadeShift-survey-wards.csv')
+}
+$('curbstop').onchange=()=>select(+$('curbstop').value)
+$('bearing').oninput=curbCheck
+$('room').oninput=curbCheck
+survey()
 setup()
