@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShadeShift · Bengaluru bus stop planner</title>
+<meta name="description" content="Plan a Bengaluru bus-stop shade budget. Explore satellite surface heat, mapped bus routes and moving shadows, then download a field shortlist.">
+<meta name="theme-color" content="#103f39">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="frame nav">
+<a href="#top" class="brand"><img src="icon.svg" alt="" width="38" height="38">ShadeShift</a>
+<div class="city">Bengaluru <span> / </span> India</div>
+<div class="grow"></div>
+<button id="method" class="plain">Method</button>
+<button id="csv" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Export </span>CSV</button>
+</div></header>
+<main id="top" class="frame">
+<section class="intro">
+<div><div class="eyebrow"><i></i> Bus stop planner &nbsp; / &nbsp; Bengaluru</div>
+<h1>Where should the next <em id="hbudget">₹20 lakh</em> of shade go?</h1></div>
+<a id="tour" href="#studio">See how shade moves <b>↓</b></a>
+</section>
+<div class="dashboard">
+<section aria-label="Interactive map of Bengaluru wards" class="map panel">
+<div class="maphead"><div><strong>Surface heat</strong><small>Mar–May 2024 · Landsat</small></div>
+<div class="maptools">
+<button aria-label="Zoom in" id="plus">+</button><button id="minus" aria-label="Zoom out">−</button><button id="home" aria-label="Reset map view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</div></div>
+<svg id="map" aria-label="Heat map. Choose a ward by name below for keyboard navigation." viewBox="0 0 720 700"><g id="land"></g><g id="pins"></g></svg>
+<div class="legend"><div class="ramp"></div><div><span id="minTemp"></span><span id="maxTemp"></span></div>
+<p><i class="dot"></i> Roof</p><p><i class="dot tree"></i> Tree pair</p></div>
+<div id="north">N<span>↑</span></div>
+<div id="tooltip" hidden></div>
+<div class="mapfoot"><span id="extent"></span><span id="scale"></span></div>
+</section>
+<section class="plan panel">
+<div class="row"><h2>Your shade plan</h2><button class="plain" id="reset">Reset ↺</button></div>
+<div class="row"><label for="budget">Available budget</label><output for="budget" id="money"></output></div>
+<input type="range" id="budget" min="50" max="600" value="200" step="10">
+<div class="row"><label for="heat">Rank stops by</label><small id="weights"></small></div>
+<input type="range" id="heat" min="0" max="100" step="5" value="60">
+<div class="row ends"><span>Route variety</span><span>Surface heat</span></div>
+<div class="switch" aria-label="Tree canopy scenario"><button id="today" aria-pressed="true">New planting</button><button id="future" aria-pressed="false">Mature trees</button></div>
+<details id="assumptions"><summary>Costs &amp; site constraints</summary>
+<div class="assume">
+<label>Roof cost <select id="roof"></select></label><label>Tree pair cost <select id="trees"></select></label>
+<label>Max west shift <select id="limit"></select></label><label>Tree pair success <select id="survival"></select></label>
+</div><small>Illustrative installed costs. Tree success is the chance the whole pair supplies the modeled shade.</small></details>
+<div class="impact" aria-live="polite" aria-atomic="true">
+<div class="row"><span class="caps">Modeled shade · 12–5 pm</span><span id="spend"></span></div>
+<div class="big"><strong id="hours"></strong> m²·h <small>across <span id="count"></span> stops</small></div>
+<div id="mix"></div>
+<div id="benefit"></div></div>
+<a href="#visits" class="jump">Inspect field shortlist <span>↓</span></a>
+</section></div>
+<div class="credit"><span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via <a href="https://github.com/Clumsyoof/anybus">Anybus</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a> · BBMP / OpenCity 2023 wards · <a href="https://github.com/jiyag410-sketch/urbanpulse-bengaluru">UrbanPulse Bengaluru</a> / USGS Landsat</span><span>Screening model · No field surveys</span></div>
+<section id="inspect" class="inspect panel">
+<div class="lookup"><label for="ward">Inspect a ward</label><select id="ward"></select></div>
+<div class="grow" id="place"></div><button id="reject" class="outline"></button>
+</section>
+<section id="studio">
+<div class="eyebrow"><i></i> 01 &nbsp; / &nbsp; Shadow lab</div>
+<h2>Same roof. How much shade reaches the queue?</h2>
+<p class="lede">A moving shadow can miss people waiting below. Slide through an April afternoon in Bengaluru. The dashed box is a 4 × 2 m waiting area, with north up.</p>
+<div class="studio panel"><div class="stage"><div class="row"><label for="time">15 April · IST</label><strong id="clock"></strong></div><input type="range" min="720" max="1020" step="5" id="time" value="900">
+<div class="twins"><div><b>Centered roof</b><svg id="before" viewBox="-5 -3 10 6"></svg><strong id="pctA"></strong></div>
+<div><b id="afterTitle"></b><svg id="after" viewBox="-5 -3 10 6"></svg><strong id="pctB"></strong></div></div>
+<div class="key"><span>┄ Queue</span><span>▧ Structure</span><span>▰ Shadow</span></div>
+</div>
+<div class="experiment"><div class="caps">Compare with</div>
+<div class="switch"><button id="tryRoof" aria-pressed="true">Shifted roof</button><button id="tryTree" aria-pressed="false">Tree pair</button></div>
+<div id="gain"></div><p id="explain"></p>
+<label for="shift">Permitted westward shift <b id="west"></b></label><input type="range" step=".25" min="0" max="2" value="1.5" id="shift">
+<small>This constraint updates the whole plan. Verify clearance, orientation and permission on site.</small>
+</div></div>
+</section>
+<section id="visits"><div class="eyebrow"><i></i> 02 &nbsp; / &nbsp; Field shortlist</div>
+<h2>Check the curb before committing funds.</h2>
+<p class="lede">These are candidates for a site visit. Check existing cover, footfall, utilities, road safety and clear pavement width. Exclude a stop to reallocate the budget.</p>
+<div class="panel">
+<div id="compare"></div>
+<details id="stability"><summary>Which stops survive a change in policy?</summary>
+<p>Each dot shows a funded stop when we rerun your plan at a different heat weight. All other inputs stay fixed. A stop selected at all five settings is a useful place to start fieldwork.</p>
+<div class="scroll"><table><thead><tr><th>Current shortlist</th><th>0% heat</th><th>25%</th><th>50%</th><th>75%</th><th>100% heat</th></tr></thead><tbody id="sweep"></tbody></table></div>
+<small>0% heat prioritizes mapped route variety alone. Percentages are policy weights.</small></details>
+<div id="blocked"></div>
+<div class="scroll"><table><thead><tr><th>Stop &amp; ward</th><th>Surface</th><th>Routes</th><th>Design</th><th>Cost</th><th>Shade</th><th>Field check</th></tr></thead><tbody id="list"></tbody></table></div>
+<div class="row endtable"><small>One site per ward · Ranked by weighted shade · Trip counts and existing cover unknown</small><button id="download" class="primary">Export visits ↓</button></div></div>
+</section>
+</main>
+<footer class="frame"><strong>ShadeShift</strong><span><a href="ShadeShift.mp4">51 s demo</a></span><a href="https://github.com/deveshreddyp/ShadeShift">Source &amp; tests →</a></footer>
+<dialog id="notes" aria-labelledby="how"><form method="dialog"><button aria-label="Close method" class="outline">×</button></form>
+<h2 id="how">How the plan works</h2>
+<h3>1. Start with observations</h3>
+<p id="methodData"></p>
+<p>Heat is a historical ward mean of satellite land surface temperature. Air temperature, shade already at a stop and passenger exposure are unknown. Route variety counts distinct mapped route names. This incomplete network can favour better-mapped areas. A missing route record tells us nothing about service.</p>
+<h3>2. Move the shadow</h3>
+<p>On a representative 15 April at 12.97° N, 77.59° E, the <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">NOAA solar equations</a> give a direction every 15 minutes. Project a 4.5 × 2.5 m roof at 3 m height onto flat ground. Try 25 cm steps west up to the allowed limit. Keep the shift with the most shade inside the east–west waiting rectangle over five hours.</p>
+<p>For a pair of trees west of the queue, combine circular shadows before counting area. Assume opaque crowns with 0.65 m radius when new and 2.1 m when mature. Multiply by the pair success probability. Maturity has no guaranteed date. This idealized model omits clouds, other shade, diffuse light and cooling. One square metre shaded for one hour gives 1 m²·h.</p>
+<h3>3. Choose within budget</h3>
+<p id="methodScore"></p><p>Exact dynamic programming compares a roof, a pair of trees or neither at each candidate, in ₹10,000 units. The objective is total shade multiplied at each stop by its priority. Each ward can receive one intervention. This spreads investment but cannot ensure equitable outcomes. The route-first benchmark uses the same quantities and places the highest-shade designs at the most connected candidate stops first.</p>
+<h3>4. Test on the street</h3>
+<p>Use the CSV as a survey sheet. Verify stop identity, existing shade at three times, observed waiting counts, curb orientation, access, utilities, permits, water and maintenance. Replace the hypothetical costs with local quotes. No recommendation here authorizes construction.</p>
+<p><a href="https://github.com/deveshreddyp/ShadeShift#evidence-and-reproduction">Data credits, assumptions &amp; reproducible tests →</a></p>
+</dialog>
+<script src="city.js"></script><script src="model.js"></script><script src="plan.js"></script><script src="app.js"></script>
+</body></html>
